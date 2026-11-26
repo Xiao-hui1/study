@@ -6,11 +6,8 @@
 4. DFS 版本
 """
 
-from collections import deque
 import heapq
-import sys
-
-sys.setrecursionlimit(10**6)
+from collections import deque
 
 
 def topo_sort(n, edges):

@@ -1,30 +1,33 @@
-import math, sys
-
-n, m = list(map(int, input().split()))
-a = list(map(int, input().split()))
-
-# f[j][i] 表示从下标 j 开始、长度为 2^i 的区间最大值（下标从 1 开始）
-f = [[0] * (int(math.log2(n)) + 1) for _ in range(n + 1)]
+import math
+import sys
 
 
-def create():
-    for i in range(1, n + 1):
-        f[i][0] = a[i - 1]
-    k = int(math.log2(n))
-    for i in range(1, k + 1):
-        for j in range(1, n - (1 << i) + 2):
-            f[j][i] = max(f[j][i - 1], f[j + (1 << (i - 1))][i - 1])
+class ST:
+    def __init__(self):
+        self.n, self.m = list(map(int, input().split()))
+        self.a = list(map(int, input().split()))
 
+        # f[j][i] 表示从下标 j 开始、长度为 2^i 的区间最大值（下标从 1 开始）
+        self.f = [[0] * (int(math.log2(self.n)) + 1) for _ in range(self.n + 1)]
 
-def query(l, r):
-    k = int(math.log2(r - l + 1))
-    return max(f[l][k], f[r - (1 << k) + 1][k])
+    def create(self):
+        for i in range(1, self.n + 1):
+            self.f[i][0] = self.a[i - 1]
+        k = int(math.log2(self.n))
+        for i in range(1, k + 1):
+            for j in range(1, self.n - (1 << i) + 2):
+                self.f[j][i] = max(self.f[j][i - 1], self.f[j + (1 << (i - 1))][i - 1])
 
+    def query(self, l, r):
+        k = int(math.log2(r - l + 1))
+        return max(self.f[l][k], self.f[r - (1 << k) + 1][k])
 
-create()
-for _ in range(m):
-    l, r = map(int, sys.stdin.readline().split())
-    print(query(l, r))
+    def main(self):
+        self.create()
+        for _ in range(self.m):
+            l, r = map(int, sys.stdin.readline().split())
+            print(self.query(l, r))
+
 
 """
     在线区间最值查询算法
@@ -72,7 +75,7 @@ def tarjan(n, edges, queries, root=0):
         graph[v].append(u)
 
     aim = [[] for _ in range(n)]
-    for idx, (u, v) in enumerate(queries):
+    for idx, (u, v) in enumerate(queries, start=1):
         aim[u].append((v, idx))
         aim[v].append((u, idx))
 
@@ -106,5 +109,5 @@ if __name__ == "__main__":
     lca_results = tarjan(n, edges, queries, root=0)
 
     # 输出结果（对应图解最终结果）
-    for i, (u, v) in enumerate(queries):
-        print(f"LCA({u}, {v}) = {lca_results[i]}")
+    for i, (u, v) in enumerate(queries, start=1):
+        print(f"LCA({u}, {v}) = {lca_results[i - 1]}")
