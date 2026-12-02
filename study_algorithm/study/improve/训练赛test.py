@@ -1,23 +1,31 @@
 import sys
-from collections import defaultdict
-
-it = iter(map(int, sys.stdin.buffer.read().split()))
 
 
 def solve():
-    _ = next(it)
-    li = list(it)
-    mp = defaultdict(int)
-    ans = 0
+    n = int(sys.stdin.readline())
+    p = list(map(int, sys.stdin.readline().split()))
+    s = sys.stdin.readline().strip()
 
-    [mp.__setitem__(x, mp[x] + 1) for x in li]
-    unset = set(li)
-    li = unset
-    li.sort()
-    for x in li:
-        ans += mp[x] - 1
-    print(ans)
+    vis = [False] * n
+    ans = [0] * n
+
+    for i in range(n):
+        if vis[i]:
+            continue
+        cycle = []
+        j = i
+        while not vis[j]:
+            vis[j] = True
+            cycle.append(j)
+            j = p[j] - 1
+
+        black = sum(1 for idx in cycle if s[idx] == "0")
+        for idx in cycle:
+            ans[idx] = black
+
+    print(*ans)
 
 
-if __name__ == "__main__":
+t = int(sys.stdin.readline())
+for _ in range(t):
     solve()
